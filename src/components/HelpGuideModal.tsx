@@ -105,6 +105,18 @@ export const HelpGuideModal: React.FC<HelpGuideModalProps> = ({ isOpen, onClose 
               Sử dụng tính năng <strong>"Ẩn đáp số đố học sinh"</strong> để kiểm tra bài cũ và gọi học sinh phát biểu trước khi công bố kết quả.
             </p>
           </div>
+
+          {/* Teacher & School Info */}
+          <div className="p-3.5 rounded-xl bg-gradient-to-r from-blue-950/60 via-slate-950/80 to-indigo-950/60 border border-blue-500/30">
+            <h4 className="font-extrabold text-amber-300 text-xs uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              Thông Tin Giáo Viên
+            </h4>
+            <p className="text-slate-200 font-semibold">
+              Giáo viên: <strong className="text-amber-300">Nguyễn Tôn Nhất Trung</strong> -{' '}
+              <strong className="text-slate-100">Trường Tiểu học An Thạnh</strong>
+            </p>
+          </div>
         </div>
 
         {/* Footer */}

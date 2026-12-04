@@ -32,6 +32,21 @@ export const DimensionControls: React.FC<DimensionControlsProps> = ({
   const applyPreset = (preset: 'small' | 'standard' | 'large') => {
     sound.playClick();
     switch (shapeType) {
+      case 'triangle':
+        if (preset === 'small') onChangeDimensions({ base: 5, height: 4 });
+        if (preset === 'standard') onChangeDimensions({ base: 8, height: 5 });
+        if (preset === 'large') onChangeDimensions({ base: 12, height: 8 });
+        break;
+      case 'trapezoid':
+        if (preset === 'small') onChangeDimensions({ bottomBase: 6, topBase: 3, height: 4 });
+        if (preset === 'standard') onChangeDimensions({ bottomBase: 8, topBase: 4, height: 5 });
+        if (preset === 'large') onChangeDimensions({ bottomBase: 12, topBase: 6, height: 8 });
+        break;
+      case 'circle':
+        if (preset === 'small') onChangeDimensions({ radius: 2.5 });
+        if (preset === 'standard') onChangeDimensions({ radius: 4 });
+        if (preset === 'large') onChangeDimensions({ radius: 6 });
+        break;
       case 'cube':
         if (preset === 'small') onChangeDimensions({ edge: 3 });
         if (preset === 'standard') onChangeDimensions({ edge: 5 });
@@ -171,6 +186,33 @@ export const DimensionControls: React.FC<DimensionControlsProps> = ({
 
       {/* Inputs per shape */}
       <div className="flex flex-col gap-2.5">
+        {shapeType === 'triangle' && (
+          <>
+            {renderSlider('Độ dài cạnh đáy (a)', 'base', dimensions.base || 8, 3, 12)}
+            {renderSlider('Chiều cao hạ từ đỉnh (h)', 'height', dimensions.height || 5, 2, 10)}
+          </>
+        )}
+
+        {shapeType === 'trapezoid' && (
+          <>
+            {renderSlider('Độ dài đáy lớn (a)', 'bottomBase', dimensions.bottomBase || 8, 3, 12)}
+            {renderSlider('Độ dài đáy bé (b)', 'topBase', dimensions.topBase || 4, 2, 10)}
+            {renderSlider('Chiều cao hình thang (h)', 'height', dimensions.height || 5, 2, 10)}
+          </>
+        )}
+
+        {shapeType === 'circle' && (
+          <>
+            {renderSlider('Bán kính đường tròn (r)', 'radius', dimensions.radius || 4, 1.5, 7)}
+            <div className="px-3 py-2 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200 flex items-center justify-between">
+              <span className="font-semibold">Đường kính tương ứng (d = r × 2):</span>
+              <span className="font-black text-amber-300 font-mono">
+                {Math.round(((dimensions.radius || 4) * 2) * 100) / 100} cm
+              </span>
+            </div>
+          </>
+        )}
+
         {shapeType === 'cube' && (
           renderSlider('Độ dài cạnh (a)', 'edge', dimensions.edge || 5, 2, 10)
         )}

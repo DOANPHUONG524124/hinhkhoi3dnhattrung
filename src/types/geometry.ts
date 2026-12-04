@@ -1,4 +1,7 @@
 export type ShapeType =
+  | 'triangle'             // Hình tam giác
+  | 'trapezoid'            // Hình thang
+  | 'circle'               // Đường tròn & Hình tròn
   | 'cube'                 // Hình lập phương
   | 'cuboid'               // Hình hộp chữ nhật
   | 'cylinder'             // Hình trụ
@@ -6,6 +9,8 @@ export type ShapeType =
   | 'sphere'               // Hình cầu
   | 'triangular-prism'     // Hình lăng trụ tam giác
   | 'square-pyramid';      // Hình chóp tứ giác đều
+
+export type ShapeCategory = '2d' | '3d';
 
 export type AppMode =
   | 'observe'       // 1. Quan sát hình khối
@@ -21,50 +26,34 @@ export interface ShapeDimensions {
   length?: number;
   width?: number;
   height?: number;
-  // For Cylinder / Cone: radius (r), height (h)
+  // For Cylinder / Cone / Sphere / Circle: radius (r)
   radius?: number;
-  // For Triangular Prism: base triangle edge (a), base triangle height (h_d), prism height (h)
+  // For Triangular Prism / Square Pyramid: baseEdge (a)
   baseEdge?: number;
   baseHeight?: number;
-  // For Sphere: radius (r)
+  // For 2D Triangle: base (a), height (h)
+  base?: number;
+  // For 2D Trapezoid: bottomBase (a - đáy lớn), topBase (b - đáy nhỏ), height (h)
+  bottomBase?: number;
+  topBase?: number;
+}
+
+export interface CalcMetric {
+  label: string;
+  formula: string;
+  steps: string;
+  value: number;
+  unit: string;
 }
 
 export interface ShapeCalculations {
-  perimeterBottom?: {
-    label: string;
-    formula: string;
-    steps: string;
-    value: number;
-    unit: string;
-  };
-  areaBottom?: {
-    label: string;
-    formula: string;
-    steps: string;
-    value: number;
-    unit: string;
-  };
-  areaAround?: {
-    label: string;
-    formula: string;
-    steps: string;
-    value: number;
-    unit: string;
-  };
-  areaTotal?: {
-    label: string;
-    formula: string;
-    steps: string;
-    value: number;
-    unit: string;
-  };
-  volume: {
-    label: string;
-    formula: string;
-    steps: string;
-    value: number;
-    unit: string;
-  };
+  diameter?: CalcMetric;
+  perimeterBottom?: CalcMetric;
+  areaBottom?: CalcMetric;
+  areaAround?: CalcMetric;
+  areaTotal?: CalcMetric;
+  areaMain?: CalcMetric;
+  volume?: CalcMetric;
   extraNotes?: string[];
 }
 
@@ -80,6 +69,7 @@ export interface ShapeStructureItem {
 
 export interface ShapeMetadata {
   id: ShapeType;
+  category: ShapeCategory;
   name: string;
   englishName: string;
   gradeLevel: string;

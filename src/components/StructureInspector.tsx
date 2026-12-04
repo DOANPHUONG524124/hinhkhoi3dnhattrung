@@ -312,6 +312,36 @@ export const StructureInspector: React.FC<StructureInspectorProps> = ({
           })}
         </div>
       </div>
+
+      {/* Edges / Special Lines interactive list (especially helpful for 2D shapes) */}
+      {meta.category === '2d' && structure.edges.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Cạnh & Đường đặc trưng ({structure.edges.length})
+          </span>
+          <div className="grid grid-cols-1 gap-1.5">
+            {structure.edges.map((e) => {
+              const isSelected = selectedItem?.id === e.id;
+              return (
+                <button
+                  key={e.id}
+                  onClick={() => {
+                    sound.playPick();
+                    onSelectItem(isSelected ? null : { id: e.id, name: e.name, type: 'edge', description: e.description });
+                  }}
+                  className={`flex items-center justify-between p-2 rounded-lg text-left text-xs font-semibold border transition-all active:scale-98 ${
+                    isSelected
+                      ? 'bg-amber-950/80 border-amber-400 text-amber-200 font-bold'
+                      : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  <span className="truncate">{e.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

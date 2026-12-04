@@ -101,8 +101,8 @@ export default function App() {
                 Toán Tiểu Học Lớp 4 – 5
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-medium hidden sm:block">
-              Khám phá không gian tương tác, cấu tạo & tính toán trực quan
+            <p className="text-[11px] sm:text-xs text-amber-200/95 font-semibold">
+              Giáo viên: Nguyễn Tôn Nhất Trung - Trường Tiểu học An Thạnh
             </p>
           </div>
         </div>
@@ -295,15 +295,42 @@ export default function App() {
           <div className="mb-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-xl">
-                {currentShape === 'cube' ? '🎲' : currentShape === 'cuboid' ? '📦' : currentShape === 'cylinder' ? '🥫' : currentShape === 'cone' ? '🍦' : currentShape === 'sphere' ? '⚽' : currentShape === 'triangular-prism' ? '⛺' : '🔺'}
+                {currentShape === 'triangle'
+                  ? '📐'
+                  : currentShape === 'trapezoid'
+                  ? '🪜'
+                  : currentShape === 'circle'
+                  ? '⭕'
+                  : currentShape === 'cube'
+                  ? '🎲'
+                  : currentShape === 'cuboid'
+                  ? '📦'
+                  : currentShape === 'cylinder'
+                  ? '🥫'
+                  : currentShape === 'cone'
+                  ? '🍦'
+                  : currentShape === 'sphere'
+                  ? '⚽'
+                  : currentShape === 'triangular-prism'
+                  ? '⛺'
+                  : '🔺'}
               </span>
               <div>
                 <h2 className="text-sm font-black text-amber-300 flex items-center gap-2">
                   {meta.name}
                   <span className="text-[10px] font-semibold text-slate-400">({meta.englishName})</span>
+                  <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${
+                    meta.category === '2d'
+                      ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-blue-950/80 text-sky-300 border border-blue-500/40'
+                  }`}>
+                    {meta.category === '2d' ? 'Hình phẳng 2D' : 'Hình khối 3D'}
+                  </span>
                 </h2>
                 <div className="text-[11px] text-slate-400">
-                  {meta.facesCount} mặt • {meta.edgesCount} cạnh • {meta.verticesCount} đỉnh • {meta.gradeLevel}
+                  {currentShape === 'circle'
+                    ? `1 mặt hình tròn • 1 đường tròn • Tâm O • ${meta.gradeLevel}`
+                    : `${meta.facesCount} mặt • ${meta.edgesCount} cạnh • ${meta.verticesCount} đỉnh • ${meta.gradeLevel}`}
                 </div>
               </div>
             </div>

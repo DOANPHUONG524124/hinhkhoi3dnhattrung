@@ -118,6 +118,9 @@ export const CalculationPanel: React.FC<CalculationPanelProps> = ({
 
       {/* Calculations Cards */}
       <div className="flex flex-col gap-2">
+        {calculations.diameter &&
+          renderCalcItem('diameter', calculations.diameter, 'bg-sky-400')}
+
         {calculations.perimeterBottom &&
           renderCalcItem('pBottom', calculations.perimeterBottom, 'bg-cyan-400')}
 
@@ -129,6 +132,9 @@ export const CalculationPanel: React.FC<CalculationPanelProps> = ({
 
         {calculations.areaTotal &&
           renderCalcItem('sTotal', calculations.areaTotal, 'bg-violet-400')}
+
+        {calculations.areaMain &&
+          renderCalcItem('areaMain', calculations.areaMain, 'bg-amber-400', true)}
 
         {calculations.volume &&
           renderCalcItem('volume', calculations.volume, 'bg-amber-400', true)}

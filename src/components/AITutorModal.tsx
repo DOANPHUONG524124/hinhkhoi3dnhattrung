@@ -58,13 +58,35 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Quick prompt chips
-  const quickChips = [
-    `Vì sao diện tích xung quanh của ${meta.name} lại tính như vậy?`,
-    `Hình ${meta.name} thường gặp ở đâu trong đời sống?`,
-    `Làm sao để không bị nhầm lẫn giữa cm, cm² và cm³?`,
-    `Đố em một câu hỏi đố vui về ${meta.name}!`,
-  ];
+  // Quick prompt chips tailored to 2D vs 3D shapes
+  const quickChips =
+    currentShape === 'triangle'
+      ? [
+          'Vì sao diện tích hình tam giác lại phải chia cho 2?',
+          'Hình tam giác thường gặp ở đâu trong đời sống?',
+          'Chiều cao của hình tam giác xác định như thế nào?',
+          'Đố em một câu đố vui về Hình Tam Giác!',
+        ]
+      : currentShape === 'trapezoid'
+      ? [
+          'Làm sao dễ nhớ công thức diện tích hình thang?',
+          'Hình thang thường gặp ở đâu trong đời sống?',
+          'Vì sao hai đáy hình thang phải song song với nhau?',
+          'Đố em một câu đố vui về Hình Thang!',
+        ]
+      : currentShape === 'circle'
+      ? [
+          'Đường tròn và Hình tròn khác nhau như thế nào?',
+          'Vì sao công thức chu vi và diện tích hình tròn đều có số 3,14?',
+          'Mối quan hệ giữa bán kính r và đường kính d là gì?',
+          'Đố em một câu đố vui về Đường Tròn & Hình Tròn!',
+        ]
+      : [
+          `Vì sao diện tích xung quanh của ${meta.name} lại tính như vậy?`,
+          `Hình ${meta.name} thường gặp ở đâu trong đời sống?`,
+          `Làm sao để không bị nhầm lẫn giữa cm, cm² và cm³?`,
+          `Đố em một câu hỏi đố vui về ${meta.name}!`,
+        ];
 
   const handleSendMessage = async (userText: string) => {
     if (!userText.trim() || loading) return;
@@ -89,15 +111,18 @@ export const AITutorModal: React.FC<AITutorModalProps> = ({
           prompt: userText,
           shapeInfo: {
             name: meta.name,
+            category: meta.category,
             dimensions: dimensions,
             faces: meta.facesCount,
             edges: meta.edgesCount,
             vertices: meta.verticesCount,
+            diameter: calculations.diameter?.value,
             perimeterBottom: calculations.perimeterBottom?.value,
             areaBottom: calculations.areaBottom?.value,
             areaAround: calculations.areaAround?.value,
             areaTotal: calculations.areaTotal?.value,
-            volume: calculations.volume.value,
+            areaMain: calculations.areaMain?.value,
+            volume: calculations.volume?.value,
           },
           mode: isTeacherMode ? 'Giáo viên giảng dạy' : 'Học sinh tiểu học khám phá',
         }),
@@ -291,7 +316,54 @@ Khi bóc nhãn giấy dán xung quanh một lon sữa đặc trải phẳng ra, 
 👉 Nhớ nhé: Độ dài là cm, Diện tích là cm², Thể tích là cm³!`;
   }
 
+  if (shape === 'triangle' && (qLower.includes('diện tích') || qLower.includes('chia cho 2') || qLower.includes('chiều cao'))) {
+    return `Thầy giải thích bí quyết công thức **Diện tích Hình Tam Giác** cực dễ hiểu nhé:
+• Nếu em ghép 2 hình tam giác giống hệt nhau, chúng tạo thành một hình bình hành (hoặc hình chữ nhật) có diện tích là **a × h**.
+• Vì vậy diện tích của 1 hình tam giác đúng bằng một nửa: **S = (a × h) : 2**!
+• Lưu ý: Chiều cao **h** luôn là đoạn thẳng hạ từ đỉnh vuông góc với cạnh đáy **a** (cùng đơn vị đo).`;
+  }
+
+  if (shape === 'trapezoid' && (qLower.includes('diện tích') || qLower.includes('công thức') || qLower.includes('đáy'))) {
+    return `Bài thơ thần chú giúp em nhớ mãi **Diện tích Hình Thang** (Toán Lớp 5):
+*"Muốn tính diện tích hình thang*
+*Đáy lớn, đáy nhỏ ta mang cộng vào*
+*Rồi đem nhân với chiều cao*
+*Chia đôi lấy nửa thế nào cũng ra!"*
+👉 Công thức: **S = ((a + b) × h) : 2** (nhớ hai đáy **a, b** và chiều cao **h** phải cùng một đơn vị đo nhé!).`;
+  }
+
+  if (shape === 'circle' && (qLower.includes('đường tròn') || qLower.includes('khác nhau') || qLower.includes('3,14') || qLower.includes('bán kính') || qLower.includes('đường kính'))) {
+    return `Về **Đường Tròn & Hình Tròn**, em chỉ cần nhớ 3 điều siêu thú vị:
+1. **Đường tròn** là đường viền cong bên ngoài (như chiếc vòng cao su) → đo bằng **Chu vi C = r × 2 × 3,14 = d × 3,14** (cm).
+2. **Hình tròn** là cả phần bên trong lẫn đường viền (như chiếc đồng xu đặc) → đo bằng **Diện tích S = r × r × 3,14** (cm²).
+3. **Đường kính d** luôn dài gấp đôi **bán kính r**: **d = r × 2**! Em hãy bấm ẩn mặt hình tròn trong chế độ Cấu tạo để nhìn rõ riêng Đường tròn nhé!`;
+  }
+
   if (qLower.includes('đố') || qLower.includes('câu hỏi vui')) {
+    if (shape === 'triangle') {
+      return `Đố vui Hình Tam Giác:
+"Em có 3 cạnh, 3 đỉnh nhọn xinh
+Dùng làm biển báo trên đường chúng mình
+Đáy nhân chiều cao rồi chia cho hai
+Đố em diện tích tính sao cho tài?"
+👉 Với đáy a = 8 cm, cao h = 5 cm thì S = (8 × 5) : 2 = **20 cm²**!`;
+    }
+    if (shape === 'trapezoid') {
+      return `Đố vui Hình Thang:
+"Hai đáy song song chẳng chạm nhau
+Một đáy thì dài, một đáy ngắn hơn
+Cộng hai đáy lại nhân chiều cao
+Chia đôi ra diện tích thật mau!"
+👉 Đó chính là **Hình Thang**!`;
+    }
+    if (shape === 'circle') {
+      return `Đố vui Đường Tròn & Hình Tròn:
+"Không cạnh, không đỉnh, lăn tròn rất nhanh
+Ở giữa có tâm O đứng làm trung tâm
+Bán kính gấp đôi hóa đường kính ngay
+Đố em bánh xe đạp là hình gì đây?"
+👉 Chính là **Hình Tròn** (và viền lốp ngoài là **Đường Tròn**)!`;
+    }
     return `Thầy có một câu đố vui cho em đây:
 "Có 6 mặt vuông vức
 12 cạnh bằng nhau
@@ -300,11 +372,17 @@ Trẻ con tung xúc xắc
 👉 Đáp án chính là **Hình Lập Phương**! Em có biết trên xúc xắc, tổng số chấm của hai mặt đối diện nhau luôn bằng bao nhiêu không? (Bật mí: bằng 7 đấy nhé!)`;
   }
 
+  const mainMetricText = calcs.volume
+    ? `Thể tích hiện tại trên mô hình là: **${calcs.volume.value.toLocaleString('vi-VN')} cm³**.`
+    : calcs.areaMain
+    ? `Diện tích hiện tại trên mô hình là: **${calcs.areaMain.value.toLocaleString('vi-VN')} cm²**${calcs.perimeterBottom ? ` và Chu vi là **${calcs.perimeterBottom.value.toLocaleString('vi-VN')} cm**` : ''}.`
+    : '';
+
   return `Thầy xin giải thích về **${meta.name}**:
 • ${meta.description}
 • Số mặt: **${meta.facesCount} mặt**
 • Số cạnh: **${meta.edgesCount} cạnh**
 • Số đỉnh: **${meta.verticesCount} đỉnh**
-• Thể tích hiện tại trên mô hình là: **${calcs.volume.value.toLocaleString('vi-VN')} cm³**.
-Em có muốn hỏi thêm điều gì về hình khối này không?`;
+• ${mainMetricText}
+Em có muốn hỏi thêm điều gì về hình này không?`;
 }

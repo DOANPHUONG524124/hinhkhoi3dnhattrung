@@ -1,8 +1,69 @@
 import { ShapeType, ShapeDimensions, ShapeCalculations, ShapeMetadata, ShapeStructureItem } from '../types/geometry';
 
 export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
+  triangle: {
+    id: 'triangle',
+    category: '2d',
+    name: 'Hình Tam Giác',
+    englishName: 'Triangle',
+    gradeLevel: 'Toán Lớp 5',
+    realWorldExamples: ['Cờ đuôi nheo', 'Biển báo giao thông nguy hiểm', 'Thước ê-ke', 'Miếng bánh pizza', 'Cánh buồm'],
+    description: 'Hình tam giác là hình phẳng có 3 cạnh, 3 đỉnh và 3 góc. Đường cao hạ từ đỉnh vuông góc với cạnh đáy gọi là chiều cao (h).',
+    color: '#EF4444', // Red / Coral
+    gradient: 'from-rose-500 to-red-600',
+    facesCount: 1,
+    edgesCount: 3,
+    verticesCount: 3,
+    facesDescription: 'Có 1 mặt phẳng hình tam giác (ABC).',
+    edgesDescription: 'Có 3 cạnh nối 3 đỉnh (gồm 1 cạnh đáy a và 2 cạnh bên).',
+    verticesDescription: 'Có 3 đỉnh nhọn A, B, C (và chân đường cao H vuông góc đáy BC).',
+    defaultDimensions: { base: 8, height: 5 },
+    minDimensions: { base: 3, height: 2 },
+    maxDimensions: { base: 12, height: 10 },
+  },
+  trapezoid: {
+    id: 'trapezoid',
+    category: '2d',
+    name: 'Hình Thang',
+    englishName: 'Trapezoid',
+    gradeLevel: 'Toán Lớp 5',
+    realWorldExamples: ['Cái thang leo', 'Mái nhà hình thang', 'Mặt bàn học nhóm', 'Thuyền giấy', 'Đê chắn sóng'],
+    description: 'Hình thang là hình tứ giác có một cặp cạnh đối diện song song với nhau, gọi là đáy lớn (a) và đáy bé (b).',
+    color: '#14B8A6', // Teal
+    gradient: 'from-teal-500 to-emerald-600',
+    facesCount: 1,
+    edgesCount: 4,
+    verticesCount: 4,
+    facesDescription: 'Có 1 mặt phẳng hình thang (ABCD).',
+    edgesDescription: 'Có 4 cạnh: 2 cạnh đáy song song (đáy lớn a, đáy bé b) và 2 cạnh bên.',
+    verticesDescription: 'Có 4 đỉnh A, B, C, D tạo thành 4 góc bên trong.',
+    defaultDimensions: { bottomBase: 8, topBase: 4, height: 5 },
+    minDimensions: { bottomBase: 3, topBase: 2, height: 2 },
+    maxDimensions: { bottomBase: 12, topBase: 10, height: 10 },
+  },
+  circle: {
+    id: 'circle',
+    category: '2d',
+    name: 'Đường Tròn & Hình Tròn',
+    englishName: 'Circle',
+    gradeLevel: 'Toán Lớp 5',
+    realWorldExamples: ['Mặt đồng hồ', 'Bánh xe đạp', 'Đồng xu', 'Chiếc đĩa tròn', 'Biển báo cấm'],
+    description: 'Đường tròn là đường viền khép kín gồm tất cả các điểm cách đều tâm O một khoảng bằng bán kính r. Hình tròn bao gồm đường tròn và toàn bộ phần bên trong.',
+    color: '#EAB308', // Yellow / Gold
+    gradient: 'from-amber-400 to-yellow-500',
+    facesCount: 1,
+    edgesCount: 1,
+    verticesCount: 0,
+    facesDescription: 'Có 1 mặt phẳng hình tròn bên trong đường tròn.',
+    edgesDescription: 'Có 1 đường biên cong khép kín gọi là Đường tròn (chu vi C).',
+    verticesDescription: 'Không có đỉnh nhọn nào (0 đỉnh), có 1 điểm đặc biệt ở chính giữa là Tâm O.',
+    defaultDimensions: { radius: 4 },
+    minDimensions: { radius: 1.5 },
+    maxDimensions: { radius: 7 },
+  },
   cube: {
     id: 'cube',
+    category: '3d',
     name: 'Hình Lập Phương',
     englishName: 'Cube',
     gradeLevel: 'Toán Lớp 5',
@@ -22,6 +83,7 @@ export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
   },
   cuboid: {
     id: 'cuboid',
+    category: '3d',
     name: 'Hình Hộp Chữ Nhật',
     englishName: 'Rectangular Prism',
     gradeLevel: 'Toán Lớp 5',
@@ -41,6 +103,7 @@ export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
   },
   cylinder: {
     id: 'cylinder',
+    category: '3d',
     name: 'Hình Trụ',
     englishName: 'Cylinder',
     gradeLevel: 'Toán Lớp 5',
@@ -60,6 +123,7 @@ export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
   },
   cone: {
     id: 'cone',
+    category: '3d',
     name: 'Hình Nón',
     englishName: 'Cone',
     gradeLevel: 'Toán Lớp 5 & Làm quen',
@@ -79,6 +143,7 @@ export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
   },
   sphere: {
     id: 'sphere',
+    category: '3d',
     name: 'Hình Cầu',
     englishName: 'Sphere',
     gradeLevel: 'Toán Lớp 5 & Làm quen',
@@ -98,6 +163,7 @@ export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
   },
   'triangular-prism': {
     id: 'triangular-prism',
+    category: '3d',
     name: 'Hình Lăng Trụ Tam Giác',
     englishName: 'Triangular Prism',
     gradeLevel: 'Toán Nâng Cao & Trực Quan',
@@ -117,6 +183,7 @@ export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
   },
   'square-pyramid': {
     id: 'square-pyramid',
+    category: '3d',
     name: 'Hình Chóp Tứ Giác Đều',
     englishName: 'Square Pyramid',
     gradeLevel: 'Toán Nâng Cao & Trực Quan',
@@ -138,6 +205,105 @@ export const SHAPES_METADATA: Record<ShapeType, ShapeMetadata> = {
 
 export function calculateShapeProperties(shape: ShapeType, dim: ShapeDimensions): ShapeCalculations {
   switch (shape) {
+    case 'triangle': {
+      const a = Number(dim.base) || 8;
+      const h = Number(dim.height) || 5;
+      const area = Math.round(((a * h) / 2) * 100) / 100;
+      const side = Math.round(Math.sqrt((a / 2) * (a / 2) + h * h) * 100) / 100;
+      const perimeter = Math.round((a + side * 2) * 100) / 100;
+
+      return {
+        perimeterBottom: {
+          label: 'Chu vi hình tam giác (tam giác cân minh họa)',
+          formula: 'P = a + b + c (cạnh bên ≈ ' + side + ' cm)',
+          steps: `${a} + ${side} + ${side} = ${perimeter}`,
+          value: perimeter,
+          unit: 'cm',
+        },
+        areaMain: {
+          label: 'Diện tích hình tam giác',
+          formula: 'S = (a × h) : 2',
+          steps: `(${a} × ${h}) : 2 = ${area}`,
+          value: area,
+          unit: 'cm²',
+        },
+        extraNotes: [
+          'Muốn tính diện tích hình tam giác ta lấy độ dài đáy (a) nhân với chiều cao (h) (cùng một đơn vị đo) rồi chia cho 2.',
+          'Chiều cao h là đoạn thẳng hạ từ đỉnh vuông góc xuống cạnh đáy đối diện.',
+          'Diện tích hình tam giác đúng bằng một nửa diện tích hình chữ nhật có cùng chiều dài đáy và chiều cao.',
+        ],
+      };
+    }
+
+    case 'trapezoid': {
+      const a = Number(dim.bottomBase) || 8;
+      const b = Number(dim.topBase) || 4;
+      const h = Number(dim.height) || 5;
+      const sumBases = Math.round((a + b) * 100) / 100;
+      const area = Math.round(((sumBases * h) / 2) * 100) / 100;
+      const diffHalf = Math.abs(a - b) / 2;
+      const leg = Math.round(Math.sqrt(diffHalf * diffHalf + h * h) * 100) / 100;
+      const perimeter = Math.round((a + b + leg * 2) * 100) / 100;
+
+      return {
+        perimeterBottom: {
+          label: 'Chu vi hình thang (hình thang cân minh họa)',
+          formula: 'P = a + b + c + d (cạnh bên ≈ ' + leg + ' cm)',
+          steps: `${a} + ${b} + ${leg} + ${leg} = ${perimeter}`,
+          value: perimeter,
+          unit: 'cm',
+        },
+        areaMain: {
+          label: 'Diện tích hình thang',
+          formula: 'S = ((a + b) × h) : 2',
+          steps: `((${a} + ${b}) × ${h}) : 2 = (${sumBases} × ${h}) : 2 = ${area}`,
+          value: area,
+          unit: 'cm²',
+        },
+        extraNotes: [
+          'Muốn tính diện tích hình thang ta lấy tổng độ dài hai đáy (a + b) nhân với chiều cao (h) (cùng một đơn vị đo) rồi chia cho 2.',
+          'Hai đáy a và b luôn song song với nhau; chiều cao h vuông góc với cả hai đáy.',
+        ],
+      };
+    }
+
+    case 'circle': {
+      const r = Number(dim.radius) || 4;
+      const pi = 3.14;
+      const d = Math.round(r * 2 * 100) / 100;
+      const circumference = Math.round(r * 2 * pi * 100) / 100;
+      const area = Math.round(r * r * pi * 100) / 100;
+
+      return {
+        diameter: {
+          label: 'Đường kính đường tròn (d)',
+          formula: 'd = r × 2',
+          steps: `${r} × 2 = ${d}`,
+          value: d,
+          unit: 'cm',
+        },
+        perimeterBottom: {
+          label: 'Chu vi đường tròn (hình tròn)',
+          formula: 'C = r × 2 × 3,14 = d × 3,14',
+          steps: `${r} × 2 × 3,14 = ${d} × 3,14 = ${circumference}`,
+          value: circumference,
+          unit: 'cm',
+        },
+        areaMain: {
+          label: 'Diện tích hình tròn',
+          formula: 'S = r × r × 3,14',
+          steps: `${r} × ${r} × 3,14 = ${area}`,
+          value: area,
+          unit: 'cm²',
+        },
+        extraNotes: [
+          'Đường tròn là đường viền cong khép kín bên ngoài (đo bằng Chu vi C, đơn vị cm).',
+          'Hình tròn bao gồm đường tròn và toàn bộ phần mặt phẳng bên trong (đo bằng Diện tích S, đơn vị cm²).',
+          'Đường kính d đi qua tâm O và có độ dài gấp đôi bán kính r (d = r × 2).',
+        ],
+      };
+    }
+
     case 'cube': {
       const a = Number(dim.edge) || 5;
       const pBottom = a * 4;
@@ -505,6 +671,63 @@ export function getShapeStructure(shape: ShapeType): {
   vertices: ShapeStructureItem[];
 } {
   switch (shape) {
+    case 'triangle': {
+      return {
+        faces: [
+          { id: 'face-triangle', name: 'Mặt phẳng hình tam giác (ABC)', type: 'face', description: 'Phần diện tích bên trong tam giác: S = (a × h) : 2' },
+        ],
+        edges: [
+          { id: 'edge-base', name: 'Cạnh đáy BC (a)', type: 'edge', description: 'Cạnh đáy nằm ngang dùng để tính diện tích' },
+          { id: 'edge-left', name: 'Cạnh bên AB', type: 'edge', description: 'Cạnh nối đỉnh A và đỉnh B' },
+          { id: 'edge-right', name: 'Cạnh bên AC', type: 'edge', description: 'Cạnh nối đỉnh A và đỉnh C' },
+          { id: 'edge-height', name: 'Đường cao AH (h)', type: 'edge', description: 'Đoạn thẳng hạ từ đỉnh A vuông góc với cạnh đáy BC' },
+        ],
+        vertices: [
+          { id: 'v-A', name: 'Đỉnh A', type: 'vertex', description: 'Đỉnh phía trên của hình tam giác' },
+          { id: 'v-B', name: 'Đỉnh B', type: 'vertex', description: 'Đỉnh góc trái của cạnh đáy' },
+          { id: 'v-C', name: 'Đỉnh C', type: 'vertex', description: 'Đỉnh góc phải của cạnh đáy' },
+          { id: 'v-H', name: 'Chân đường cao H', type: 'vertex', description: 'Điểm vuông góc giữa đường cao AH và cạnh đáy BC' },
+        ],
+      };
+    }
+
+    case 'trapezoid': {
+      return {
+        faces: [
+          { id: 'face-trapezoid', name: 'Mặt phẳng hình thang (ABCD)', type: 'face', description: 'Phần diện tích bên trong hình thang: S = ((a + b) × h) : 2' },
+        ],
+        edges: [
+          { id: 'edge-bottom', name: 'Đáy lớn CD (a)', type: 'edge', description: 'Cạnh đáy song song phía dưới' },
+          { id: 'edge-top', name: 'Đáy bé AB (b)', type: 'edge', description: 'Cạnh đáy song song phía trên' },
+          { id: 'edge-left', name: 'Cạnh bên AD', type: 'edge', description: 'Cạnh bên trái nối hai đáy' },
+          { id: 'edge-right', name: 'Cạnh bên BC', type: 'edge', description: 'Cạnh bên phải nối hai đáy' },
+          { id: 'edge-height', name: 'Đường cao AH (h)', type: 'edge', description: 'Đoạn thẳng vuông góc nối giữa hai cạnh đáy song song' },
+        ],
+        vertices: [
+          { id: 'v-A', name: 'Đỉnh A', type: 'vertex', description: 'Đỉnh góc trái đáy bé' },
+          { id: 'v-B', name: 'Đỉnh B', type: 'vertex', description: 'Đỉnh góc phải đáy bé' },
+          { id: 'v-C', name: 'Đỉnh C', type: 'vertex', description: 'Đỉnh góc phải đáy lớn' },
+          { id: 'v-D', name: 'Đỉnh D', type: 'vertex', description: 'Đỉnh góc trái đáy lớn' },
+        ],
+      };
+    }
+
+    case 'circle': {
+      return {
+        faces: [
+          { id: 'face-circle', name: 'Hình tròn (Diện tích bên trong)', type: 'face', description: 'Toàn bộ phần mặt phẳng nằm trong đường tròn: S = r × r × 3,14' },
+        ],
+        edges: [
+          { id: 'edge-circle', name: 'Đường tròn (Đường viền chu vi C)', type: 'edge', description: 'Đường cong khép kín cách đều tâm O một khoảng bằng bán kính r' },
+          { id: 'edge-radius', name: 'Bán kính r (OM)', type: 'edge', description: 'Đoạn thẳng nối tâm O với một điểm trên đường tròn' },
+          { id: 'edge-diameter', name: 'Đường kính d (AB)', type: 'edge', description: 'Đoạn thẳng đi qua tâm O nối hai điểm trên đường tròn (d = r × 2)' },
+        ],
+        vertices: [
+          { id: 'v-O', name: 'Tâm O', type: 'vertex', description: 'Điểm nằm chính giữa, cách đều mọi điểm trên đường tròn' },
+        ],
+      };
+    }
+
     case 'cube':
     case 'cuboid': {
       const isCube = shape === 'cube';

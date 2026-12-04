@@ -26,7 +26,7 @@ interface ThreeViewportProps {
   showVertices: boolean;
   showDimensions: boolean;
   hiddenFaceIds: string[];
-  selectedItem: { id: string; type: 'face' | 'edge' | 'vertex' } | null;
+  selectedItem: { id: string; name?: string; type: 'face' | 'edge' | 'vertex' } | null;
   onSelectItem: (item: { id: string; name: string; type: 'face' | 'edge' | 'vertex'; description: string } | null) => void;
   renderStyle: 'solid' | 'wireframe' | 'xray' | 'exploded';
   explodedOffset?: number; // 0 to 1
@@ -330,34 +330,377 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
 
       // Label sprite
       const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 64;
+      canvas.width = 320;
+      canvas.height = 68;
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.roundRect(10, 8, 236, 48, 8);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.roundRect(8, 8, 304, 52, 10);
         ctx.fill();
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        ctx.font = 'bold 26px Quicksand, sans-serif';
+        ctx.font = 'bold 24px "Be Vietnam Pro", Nunito, sans-serif';
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(labelText, 128, 32);
+        ctx.fillText(labelText, 160, 35);
       }
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
-      const spriteMat = new THREE.SpriteMaterial({ map: texture });
+      const spriteMat = new THREE.SpriteMaterial({
+        map: texture,
+        depthTest: false,
+        depthWrite: false,
+      });
       const sprite = new THREE.Sprite(spriteMat);
-      sprite.scale.set(1.5, 0.38, 1);
+      sprite.renderOrder = 999;
+      sprite.scale.set(1.9, 0.42, 1);
       sprite.position.copy(start.clone().lerp(end, 0.5)).add(new THREE.Vector3(0, 0.25, 0));
       dimGroup.add(sprite);
     };
 
-    // BUILD SPECIFIC 3D SHAPES
+    // Helper for clickable 3D edge rods (used by 2D figures for clear perimeter/radius/height picking)
+    const addEdgeTube = (
+      eId: string,
+      name: string,
+      description: string,
+      p1: THREE.Vector3,
+      p2: THREE.Vector3,
+      defaultColor: number = 0xffffff,
+      radius: number = 0.045
+    ) => {
+      if (!showEdges) return;
+      const isSelected = selectedItem?.id === eId;
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 0.001) return;
+
+      const geo = new THREE.CylinderGeometry(
+        isSelected ? radius * 1.65 : radius,
+        isSelected ? radius * 1.65 : radius,
+        len,
+        12
+      );
+      const mat = new THREE.MeshStandardMaterial({
+        color: isSelected ? colors.edgeSelected : defaultColor,
+        roughness: 0.25,
+        metalness: 0.25,
+        emissive: isSelected ? 0x854d0e : 0x000000,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      mesh.userData = { id: eId, name, type: 'edge', description };
+      group.add(mesh);
+    };
+
+    // Helper for dashed altitude line + right-angle square symbol
+    const addAltitudeGuide = (
+      eId: string,
+      topPt: THREE.Vector3,
+      footPt: THREE.Vector3,
+      heightCm: number,
+      rightAngleDirX: number = 1
+    ) => {
+      if (!showEdges) return;
+      const isSelected = selectedItem?.id === eId;
+      const segCount = 11;
+      const color = isSelected ? colors.edgeSelected : 0xfbbf24;
+
+      for (let i = 0; i < segCount; i += 2) {
+        const t0 = i / segCount;
+        const t1 = Math.min((i + 1) / segCount, 1);
+        const s = new THREE.Vector3().lerpVectors(footPt, topPt, t0);
+        const e = new THREE.Vector3().lerpVectors(footPt, topPt, t1);
+        addEdgeTube(
+          eId,
+          `Đường cao h = ${heightCm} cm`,
+          `Đường cao vuông góc với cạnh đáy (h = ${heightCm} cm)`,
+          s,
+          e,
+          color,
+          0.038
+        );
+      }
+
+      // Crisp right-angle L marker at footPt
+      const sqSize = Math.min(0.32, topPt.distanceTo(footPt) * 0.22);
+      const pCorner1 = new THREE.Vector3(footPt.x, footPt.y + sqSize, footPt.z);
+      const pCorner2 = new THREE.Vector3(footPt.x + sqSize * rightAngleDirX, footPt.y + sqSize, footPt.z);
+      const pCorner3 = new THREE.Vector3(footPt.x + sqSize * rightAngleDirX, footPt.y, footPt.z);
+      const sqGeo = new THREE.BufferGeometry().setFromPoints([pCorner1, pCorner2, pCorner3]);
+      const sqMat = new THREE.LineBasicMaterial({ color: 0xfde047 });
+      group.add(new THREE.Line(sqGeo, sqMat));
+    };
+
+    // BUILD SPECIFIC 2D & 3D SHAPES
     switch (shapeType) {
+      case 'triangle': {
+        const a = Number(dimensions.base) || 8;
+        const h = Number(dimensions.height) || 5;
+        const scale = 5.4 / Math.max(a, h, 6);
+        const sA = a * scale;
+        const sH = h * scale;
+        const plateDepth = 0.16;
+        const zFace = isExploded ? -explodeDist * 0.6 : 0;
+        const zEdge = isExploded ? explodeDist * 0.35 : 0;
+        const zGuide = plateDepth / 2 + 0.04 + (isExploded ? explodeDist * 0.85 : 0);
+
+        const vA = new THREE.Vector3(0, sH, zEdge);
+        const vB = new THREE.Vector3(-sA / 2, 0, zEdge);
+        const vC = new THREE.Vector3(sA / 2, 0, zEdge);
+        const vH = new THREE.Vector3(0, 0, zGuide);
+
+        if (showFaces) {
+          const triShape = new THREE.Shape();
+          triShape.moveTo(-sA / 2, 0);
+          triShape.lineTo(sA / 2, 0);
+          triShape.lineTo(0, sH);
+          triShape.closePath();
+
+          const extrudeGeo = new THREE.ExtrudeGeometry(triShape, {
+            depth: plateDepth,
+            bevelEnabled: true,
+            bevelThickness: 0.025,
+            bevelSize: 0.025,
+            bevelSegments: 2,
+          });
+          extrudeGeo.translate(0, 0, -plateDepth / 2);
+
+          const triMat = createFaceMaterial('face-triangle', 0xef4444);
+          const triMesh = new THREE.Mesh(extrudeGeo, triMat);
+          triMesh.position.set(0, 0, zFace);
+          triMesh.castShadow = true;
+          triMesh.receiveShadow = true;
+          const areaVal = Math.round(((a * h) / 2) * 100) / 100;
+          triMesh.userData = {
+            id: 'face-triangle',
+            name: 'Mặt phẳng hình tam giác (ABC)',
+            type: 'face',
+            description: `Đáy a = ${a} cm, Chiều cao h = ${h} cm → Diện tích S = (${a} × ${h}) : 2 = ${areaVal} cm²`,
+          };
+          group.add(triMesh);
+        }
+
+        // Clickable 3 edges + dashed altitude h
+        addEdgeTube('edge-base', 'Cạnh đáy BC (a)', `Độ dài cạnh đáy a = ${a} cm`, vB, vC, 0x38bdf8, 0.055);
+        addEdgeTube('edge-left', 'Cạnh bên AB', 'Cạnh bên nối đỉnh A và B', vA, vB, 0xffffff, 0.048);
+        addEdgeTube('edge-right', 'Cạnh bên AC', 'Cạnh bên nối đỉnh A và C', vA, vC, 0xffffff, 0.048);
+
+        const topGuide = new THREE.Vector3(0, sH, zGuide);
+        addAltitudeGuide('edge-height', topGuide, vH, h, 1);
+
+        // Vertices A, B, C and altitude foot H
+        addVertexSphere('v-A', 'Đỉnh A', vA);
+        addVertexSphere('v-B', 'Đỉnh B', vB);
+        addVertexSphere('v-C', 'Đỉnh C', vC);
+        addVertexSphere('v-H', 'Chân đường cao H', vH);
+
+        // Dimensions
+        addDimensionLine(
+          new THREE.Vector3(-sA / 2, 0, zGuide),
+          new THREE.Vector3(sA / 2, 0, zGuide),
+          `Đáy a = ${a} cm`,
+          new THREE.Vector3(0, -0.45, 0.15)
+        );
+        addDimensionLine(
+          new THREE.Vector3(0, 0, zGuide),
+          new THREE.Vector3(0, sH, zGuide),
+          `Cao h = ${h} cm`,
+          new THREE.Vector3(0.45, 0, 0.12)
+        );
+        break;
+      }
+
+      case 'trapezoid': {
+        const a = Number(dimensions.bottomBase) || 8;
+        const b = Number(dimensions.topBase) || 4;
+        const h = Number(dimensions.height) || 5;
+        const scale = 5.4 / Math.max(a, b, h, 6);
+        const sA = a * scale;
+        const sB = b * scale;
+        const sH = h * scale;
+        const plateDepth = 0.16;
+        const zFace = isExploded ? -explodeDist * 0.6 : 0;
+        const zEdge = isExploded ? explodeDist * 0.35 : 0;
+        const zGuide = plateDepth / 2 + 0.04 + (isExploded ? explodeDist * 0.85 : 0);
+
+        const vD = new THREE.Vector3(-sA / 2, 0, zEdge);
+        const vC = new THREE.Vector3(sA / 2, 0, zEdge);
+        const vB = new THREE.Vector3(sB / 2, sH, zEdge);
+        const vA = new THREE.Vector3(-sB / 2, sH, zEdge);
+
+        if (showFaces) {
+          const trapShape = new THREE.Shape();
+          trapShape.moveTo(-sA / 2, 0);
+          trapShape.lineTo(sA / 2, 0);
+          trapShape.lineTo(sB / 2, sH);
+          trapShape.lineTo(-sB / 2, sH);
+          trapShape.closePath();
+
+          const extrudeGeo = new THREE.ExtrudeGeometry(trapShape, {
+            depth: plateDepth,
+            bevelEnabled: true,
+            bevelThickness: 0.025,
+            bevelSize: 0.025,
+            bevelSegments: 2,
+          });
+          extrudeGeo.translate(0, 0, -plateDepth / 2);
+
+          const trapMat = createFaceMaterial('face-trapezoid', 0x14b8a6);
+          const trapMesh = new THREE.Mesh(extrudeGeo, trapMat);
+          trapMesh.position.set(0, 0, zFace);
+          trapMesh.castShadow = true;
+          trapMesh.receiveShadow = true;
+          const areaVal = Math.round((((a + b) * h) / 2) * 100) / 100;
+          trapMesh.userData = {
+            id: 'face-trapezoid',
+            name: 'Mặt phẳng hình thang (ABCD)',
+            type: 'face',
+            description: `Đáy lớn a = ${a} cm, Đáy bé b = ${b} cm, Cao h = ${h} cm → Diện tích S = ${areaVal} cm²`,
+          };
+          group.add(trapMesh);
+        }
+
+        // Clickable 4 edges
+        addEdgeTube('edge-bottom', 'Đáy lớn CD (a)', `Cạnh đáy lớn a = ${a} cm`, vD, vC, 0x38bdf8, 0.055);
+        addEdgeTube('edge-top', 'Đáy bé AB (b)', `Cạnh đáy bé b = ${b} cm (song song đáy lớn)`, vA, vB, 0x34d399, 0.055);
+        addEdgeTube('edge-left', 'Cạnh bên AD', 'Cạnh bên trái nối hai đáy', vA, vD, 0xffffff, 0.045);
+        addEdgeTube('edge-right', 'Cạnh bên BC', 'Cạnh bên phải nối hai đáy', vB, vC, 0xffffff, 0.045);
+
+        // Altitude dropped inside trapezoid
+        const altX = -Math.min(sA, sB) / 2;
+        const altTop = new THREE.Vector3(altX, sH, zGuide);
+        const altFoot = new THREE.Vector3(altX, 0, zGuide);
+        addAltitudeGuide('edge-height', altTop, altFoot, h, 1);
+
+        // Vertices A, B, C, D
+        addVertexSphere('v-A', 'Đỉnh A', vA);
+        addVertexSphere('v-B', 'Đỉnh B', vB);
+        addVertexSphere('v-C', 'Đỉnh C', vC);
+        addVertexSphere('v-D', 'Đỉnh D', vD);
+
+        // Dimensions
+        addDimensionLine(
+          new THREE.Vector3(-sA / 2, 0, zGuide),
+          new THREE.Vector3(sA / 2, 0, zGuide),
+          `Đáy lớn a = ${a} cm`,
+          new THREE.Vector3(0, -0.45, 0.15)
+        );
+        addDimensionLine(
+          new THREE.Vector3(-sB / 2, sH, zGuide),
+          new THREE.Vector3(sB / 2, sH, zGuide),
+          `Đáy bé b = ${b} cm`,
+          new THREE.Vector3(0, 0.35, 0.15)
+        );
+        addDimensionLine(
+          altFoot,
+          altTop,
+          `Cao h = ${h} cm`,
+          new THREE.Vector3(0.55, 0, 0.12)
+        );
+        break;
+      }
+
+      case 'circle': {
+        const r = Number(dimensions.radius) || 4;
+        const scale = 5.0 / Math.max(r * 2, 6);
+        const sR = r * scale;
+        const centerY = sR;
+        const plateDepth = 0.14;
+        const zFace = isExploded ? -explodeDist * 0.7 : 0;
+        const zEdge = isExploded ? explodeDist * 0.45 : 0;
+        const zGuide = plateDepth / 2 + 0.05 + (isExploded ? explodeDist * 0.9 : 0);
+
+        // Filled circular face (Hình tròn - Diện tích bên trong)
+        if (showFaces) {
+          const discGeo = new THREE.CylinderGeometry(sR, sR, plateDepth, 64);
+          discGeo.rotateX(Math.PI / 2);
+          const discMat = createFaceMaterial('face-circle', 0x6366f1);
+          const discMesh = new THREE.Mesh(discGeo, discMat);
+          discMesh.position.set(0, centerY, zFace);
+          discMesh.castShadow = true;
+          discMesh.receiveShadow = true;
+          const areaVal = Math.round(r * r * 3.14 * 100) / 100;
+          discMesh.userData = {
+            id: 'face-circle',
+            name: 'Hình tròn (Phần diện tích bên trong)',
+            type: 'face',
+            description: `Bán kính r = ${r} cm → Diện tích hình tròn S = ${r} × ${r} × 3,14 = ${areaVal} cm²`,
+          };
+          group.add(discMesh);
+        }
+
+        // Distinct outer ring (Đường tròn - Chu vi C)
+        if (showEdges) {
+          const isRingSelected = selectedItem?.id === 'edge-circle';
+          const ringGeo = new THREE.TorusGeometry(sR, isRingSelected ? 0.11 : 0.07, 20, 72);
+          const ringMat = new THREE.MeshStandardMaterial({
+            color: isRingSelected ? colors.edgeSelected : 0xf59e0b,
+            roughness: 0.25,
+            metalness: 0.35,
+            emissive: isRingSelected ? 0x854d0e : 0x78350f,
+          });
+          const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+          ringMesh.position.set(0, centerY, zEdge);
+          const circVal = Math.round(r * 2 * 3.14 * 100) / 100;
+          ringMesh.userData = {
+            id: 'edge-circle',
+            name: 'Đường tròn (Đường viền chu vi C)',
+            type: 'edge',
+            description: `Chu vi đường tròn C = ${r} × 2 × 3,14 = ${circVal} cm`,
+          };
+          group.add(ringMesh);
+        }
+
+        // Radius rod OM (horizontal right)
+        const pCenter = new THREE.Vector3(0, centerY, zGuide);
+        const pRadiusEnd = new THREE.Vector3(sR, centerY, zGuide);
+        addEdgeTube(
+          'edge-radius',
+          `Bán kính r = ${r} cm`,
+          `Đoạn thẳng nối tâm O với đường tròn (r = ${r} cm)`,
+          pCenter,
+          pRadiusEnd,
+          0xfacc15,
+          0.05
+        );
+
+        // Diameter rod AB (angled at 135° to -45° so it never overlaps horizontal radius r)
+        const angle = (135 * Math.PI) / 180;
+        const pDia1 = new THREE.Vector3(Math.cos(angle) * sR, centerY + Math.sin(angle) * sR, zGuide - 0.02);
+        const pDia2 = new THREE.Vector3(-Math.cos(angle) * sR, centerY - Math.sin(angle) * sR, zGuide - 0.02);
+        addEdgeTube(
+          'edge-diameter',
+          `Đường kính d = ${Math.round(r * 2 * 100) / 100} cm`,
+          `Đoạn thẳng đi qua tâm O nối 2 điểm trên đường tròn (d = r × 2 = ${Math.round(r * 2 * 100) / 100} cm)`,
+          pDia1,
+          pDia2,
+          0x38bdf8,
+          0.042
+        );
+
+        // Center point O
+        addVertexSphere('v-O', 'Tâm O', pCenter);
+
+        // Dimension labels
+        addDimensionLine(
+          pCenter,
+          pRadiusEnd,
+          `Bán kính r = ${r} cm`,
+          new THREE.Vector3(0.25, 0.32, 0.15)
+        );
+        addDimensionLine(
+          pDia1,
+          pDia2,
+          `Đường kính d = ${Math.round(r * 2 * 100) / 100} cm`,
+          new THREE.Vector3(-0.75, -0.75, 0.15)
+        );
+        break;
+      }
+
       case 'cube':
       case 'cuboid': {
         const isCube = shapeType === 'cube';
@@ -1027,7 +1370,7 @@ export const ThreeViewport: React.FC<ThreeViewportProps> = ({
         {selectedItem && (
           <div className="px-3 py-1.5 rounded-xl bg-rose-950/90 backdrop-blur-md border border-rose-500/60 text-xs text-rose-200 font-bold shadow-xl flex items-center gap-2 pointer-events-auto">
             <Sparkles className="w-3.5 h-3.5 text-rose-400" />
-            <span>Đang chọn: {selectedItem.id}</span>
+            <span>Đang chọn: {selectedItem.name || selectedItem.id}</span>
             <button
               onClick={() => onSelectItem(null)}
               className="ml-1 text-rose-400 hover:text-white px-1 font-extrabold text-sm"
